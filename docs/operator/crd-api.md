@@ -858,7 +858,7 @@ _Appears in:_
 
 #### vmcp.config.ToolAnnotationsOverride
 
-_Underlying type:_ _struct{Title *string "json:\"title,omitempty\" yaml:\"title,omitempty\""; ReadOnlyHint *bool "json:\"readOnlyHint,omitempty\" yaml:\"readOnlyHint,omitempty\""; DestructiveHint *bool "json:\"destructiveHint,omitempty\" yaml:\"destructiveHint,omitempty\""; IdempotentHint *bool "json:\"idempotentHint,omitempty\" yaml:\"idempotentHint,omitempty\""; OpenWorldHint *bool "json:\"openWorldHint,omitempty\" yaml:\"openWorldHint,omitempty\""}_
+
 
 ToolAnnotationsOverride defines overrides for tool annotation fields.
 All fields use pointers so nil means "don't override" while zero values
@@ -871,6 +871,13 @@ _Appears in:_
 - [vmcp.config.ToolOverride](#vmcpconfigtooloverride)
 - [api.v1beta1.VirtualMCPCompositeToolDefinitionSpec](#apiv1beta1virtualmcpcompositetooldefinitionspec)
 
+| Field | Description | Default | Validation |
+| --- | --- | --- | --- |
+| `title` _string_ | Title sets the human-readable title annotation.<br />For tool overrides this replaces the backend value; for composite tools<br />it is an explicit declaration merged over the derived safety floor. |  | Optional: \{\} <br /> |
+| `readOnlyHint` _boolean_ | ReadOnlyHint sets the read-only hint annotation.<br />For tool overrides this replaces the backend value; for composite tools<br />it is an explicit declaration merged over the derived safety floor. |  | Optional: \{\} <br /> |
+| `destructiveHint` _boolean_ | DestructiveHint sets the destructive hint annotation.<br />For tool overrides this replaces the backend value; for composite tools<br />it is an explicit declaration merged over the derived safety floor. |  | Optional: \{\} <br /> |
+| `idempotentHint` _boolean_ | IdempotentHint sets the idempotent hint annotation.<br />For tool overrides this replaces the backend value; for composite tools<br />it is an explicit declaration merged over the derived safety floor. |  | Optional: \{\} <br /> |
+| `openWorldHint` _boolean_ | OpenWorldHint sets the open-world hint annotation.<br />For tool overrides this replaces the backend value; for composite tools<br />it is an explicit declaration merged over the derived safety floor. |  | Optional: \{\} <br /> |
 
 
 #### vmcp.config.ToolConfigRef
@@ -2567,6 +2574,23 @@ _Appears in:_
 | `insecureAllowHTTP` _boolean_ | InsecureAllowHTTP allows HTTP (non-HTTPS) OIDC issuer and JWKS URLs for development/testing.<br />WARNING: This is insecure and should NEVER be used in production. | false | Optional: \{\} <br /> |
 
 
+#### api.v1beta1.JWTBearerAssertionType
+
+_Underlying type:_ _string_
+
+JWTBearerAssertionType identifies one assertion form the RFC 7523
+jwt-bearer grant may accept for a trusted issuer.
+
+
+
+_Appears in:_
+- [api.v1beta1.JWTBearerGrantConfig](#apiv1beta1jwtbearergrantconfig)
+- [api.v1beta1.JWTBearerIssuerPolicyConfig](#apiv1beta1jwtbearerissuerpolicyconfig)
+
+| Field | Description |
+| --- | --- |
+| `jwt_bearer` | JWTBearerAssertionTypeJWTBearer accepts plain RFC 7523 assertions<br />(typ absent, empty, or "JWT") — e.g. service-account/machine credentials.<br /> |
+| `id_jag` | JWTBearerAssertionTypeIDJAG accepts Identity Assertion Authorization<br />Grant assertions (typ: oauth-id-jag+jwt) — cross-app-access grants<br />minted by this issuer acting as IdP for a different resource owner.<br /> |
 
 
 #### api.v1beta1.JWTBearerGrantConfig
@@ -2626,6 +2650,19 @@ _Appears in:_
 | `acceptedAudiences` _string array_ | AcceptedAudiences identifies this authorization server's accepted<br />assertion audiences. When omitted, plain JWT-bearer assertions must name<br />the token endpoint, and ID-JAG assertions may name the token endpoint or<br />this server's issuer identifier, unless the issuer is also an allowed<br />resource audience. A configured list replaces these defaults. |  | MaxItems: 50 <br />items:MaxLength: 2048 <br />items:MinLength: 1 <br />items:Pattern: `^https?://[^[:space:]]+$` <br />Optional: \{\} <br /> |
 | `acceptedAssertionTypes` _[api.v1beta1.JWTBearerAssertionType](#apiv1beta1jwtbearerassertiontype) array_ | AcceptedAssertionTypes selects which assertion form(s) this issuer's<br />jwt-bearer grant accepts. When omitted, both "jwt_bearer" and "id_jag"<br />are accepted, which is the behavior before this field existed. Set<br />["id_jag"] to restrict an IdP issuer (e.g. Okta acting as a<br />Cross-App-Access IdP) to ID-JAG grants, so its other signed JWTs cannot<br />be redeemed on the credential-free plain jwt-bearer path. Set<br />["jwt_bearer"] to refuse ID-JAG.<br />When "id_jag" is listed explicitly and acceptedAudiences is set, it must<br />include this AS's own issuer identifier (the ID-JAG's "aud" per<br />draft-ietf-oauth-identity-assertion-authz-grant §4.4.1), not just the<br />token endpoint URL. When acceptedAudiences is empty the issuer is<br />accepted by default, unless it is also listed as an allowed audience<br />(resource), which fails startup. Subject bindings are shared between both forms, so<br />each binding also authorizes a plain jwt-bearer assertion from that<br />subject whenever "jwt_bearer" is accepted. |  | MaxItems: 2 <br />MinItems: 1 <br />items:Enum: [jwt_bearer id_jag] <br />Optional: \{\} <br /> |
 
+
+#### api.v1beta1.JWTBearerSubjectBinding
+
+_Underlying type:_ _struct{Subject string "json:\"subject\""; AllowedResources []string "json:\"allowedResources\""}_
+
+JWTBearerSubjectBinding configures the exact subject and allowed resources
+for one RFC 7523 JWT-bearer assertion identity.
+
+
+
+_Appears in:_
+- [api.v1beta1.JWTBearerGrantConfig](#apiv1beta1jwtbearergrantconfig)
+- [api.v1beta1.JWTBearerIssuerPolicyConfig](#apiv1beta1jwtbearerissuerpolicyconfig)
 
 
 
@@ -4174,6 +4211,7 @@ RedisACLUserConfig configures Redis ACL user authentication.
 
 
 _Appears in:_
+- [api.v1beta1.RedisSentinelConfig](#apiv1beta1redissentinelconfig)
 - [api.v1beta1.RedisStorageConfig](#apiv1beta1redisstorageconfig)
 
 | Field | Description | Default | Validation |
@@ -4199,6 +4237,7 @@ _Appears in:_
 | `sentinelAddrs` _string array_ | SentinelAddrs is a list of Sentinel host:port addresses.<br />Mutually exclusive with SentinelService. |  | Optional: \{\} <br /> |
 | `sentinelService` _[api.v1beta1.SentinelServiceRef](#apiv1beta1sentinelserviceref)_ | SentinelService enables automatic discovery from a Kubernetes Service.<br />Mutually exclusive with SentinelAddrs. |  | Optional: \{\} <br /> |
 | `db` _integer_ | DB is the Redis database number. | 0 | Maximum: 2.147483647e+09 <br />Minimum: -2.147483648e+09 <br />Optional: \{\} <br /> |
+| `sentinelAuth` _[api.v1beta1.RedisACLUserConfig](#apiv1beta1redisacluserconfig)_ | SentinelAuth configures authentication to the Sentinel instances. It is<br />independent of aclUserConfig, which applies only to the Redis data nodes.<br />When omitted, Sentinel connections do not authenticate. Without<br />sentinelTls, the configured Sentinels receive the password in plaintext;<br />without tls, so do Sentinels discovered at runtime.<br />A changed Secret takes effect after the pods restart. |  | Optional: \{\} <br /> |
 
 
 #### api.v1beta1.RedisStorageConfig
@@ -4224,7 +4263,7 @@ _Appears in:_
 | `dialTimeout` _string_ | DialTimeout is the timeout for establishing connections.<br />Format: Go duration string (e.g., "5s", "1m"). | 5s | Pattern: `^([0-9]+(\.[0-9]+)?(ns\|us\|µs\|ms\|s\|m\|h))+$` <br />Optional: \{\} <br /> |
 | `readTimeout` _string_ | ReadTimeout is the timeout for socket reads.<br />Format: Go duration string (e.g., "3s", "1m"). | 3s | Pattern: `^([0-9]+(\.[0-9]+)?(ns\|us\|µs\|ms\|s\|m\|h))+$` <br />Optional: \{\} <br /> |
 | `writeTimeout` _string_ | WriteTimeout is the timeout for socket writes.<br />Format: Go duration string (e.g., "3s", "1m"). | 3s | Pattern: `^([0-9]+(\.[0-9]+)?(ns\|us\|µs\|ms\|s\|m\|h))+$` <br />Optional: \{\} <br /> |
-| `tls` _[api.v1beta1.RedisTLSConfig](#apiv1beta1redistlsconfig)_ | TLS configures TLS for connections to the Redis/Valkey master or cluster nodes.<br />Presence of this field enables TLS. Omit to use plaintext. |  | Optional: \{\} <br /> |
+| `tls` _[api.v1beta1.RedisTLSConfig](#apiv1beta1redistlsconfig)_ | TLS configures TLS for connections to the Redis/Valkey master or cluster nodes.<br />Presence of this field enables TLS. Omit to use plaintext.<br />In Sentinel mode, Sentinels discovered at runtime (not listed in<br />sentinelConfig) are also dialed with these settings, so their certificates<br />must validate against them for the address they announce. |  | Optional: \{\} <br /> |
 | `sentinelTls` _[api.v1beta1.RedisTLSConfig](#apiv1beta1redistlsconfig)_ | SentinelTLS configures TLS for connections to Sentinel instances.<br />Only applies when sentinelConfig is set. Presence of this field enables TLS. |  | Optional: \{\} <br /> |
 
 
@@ -4597,7 +4636,7 @@ _Appears in:_
 
 #### api.v1beta1.SentinelServiceRef
 
-_Underlying type:_ _struct{Name string "json:\"name\""; Namespace string "json:\"namespace,omitempty\""; Port int32 "json:\"port,omitempty\""}_
+
 
 SentinelServiceRef references a Kubernetes Service for Sentinel discovery.
 
@@ -4606,6 +4645,11 @@ SentinelServiceRef references a Kubernetes Service for Sentinel discovery.
 _Appears in:_
 - [api.v1beta1.RedisSentinelConfig](#apiv1beta1redissentinelconfig)
 
+| Field | Description | Default | Validation |
+| --- | --- | --- | --- |
+| `name` _string_ | Name of the Sentinel Service. |  | Required: \{\} <br /> |
+| `namespace` _string_ | Namespace of the Sentinel Service (defaults to same namespace). |  | Optional: \{\} <br /> |
+| `port` _integer_ | Port of the Sentinel service. | 26379 | Maximum: 2.147483647e+09 <br />Minimum: -2.147483648e+09 <br />Optional: \{\} <br /> |
 
 
 #### api.v1beta1.SessionStorageConfig
@@ -4973,7 +5017,7 @@ _Appears in:_
 
 #### api.v1beta1.UserInfoFieldMapping
 
-_Underlying type:_ _struct{SubjectFields []string "json:\"subjectFields,omitempty\""; NameFields []string "json:\"nameFields,omitempty\""; EmailFields []string "json:\"emailFields,omitempty\""}_
+
 
 UserInfoFieldMapping maps provider-specific field names to standard UserInfo fields.
 This allows adapting non-standard provider responses to the canonical UserInfo structure.
@@ -4992,6 +5036,11 @@ Example for GitHub:
 _Appears in:_
 - [api.v1beta1.UserInfoConfig](#apiv1beta1userinfoconfig)
 
+| Field | Description | Default | Validation |
+| --- | --- | --- | --- |
+| `subjectFields` _string array_ | SubjectFields is an ordered list of field names to try for the user ID.<br />The first non-empty value found will be used.<br />Default: ["sub"] |  | Optional: \{\} <br /> |
+| `nameFields` _string array_ | NameFields is an ordered list of field names to try for the display name.<br />The first non-empty value found will be used.<br />Default: ["name"] |  | Optional: \{\} <br /> |
+| `emailFields` _string array_ | EmailFields is an ordered list of field names to try for the email address.<br />The first non-empty value found will be used.<br />Default: ["email"] |  | Optional: \{\} <br /> |
 
 
 #### api.v1beta1.ValidationStatus
